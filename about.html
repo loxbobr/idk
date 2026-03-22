@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>О проекте — Здоровый выбор</title>
+    <style>
+        /* ===== CSS СТИЛИ ===== */
+        :root {
+            --primary-color: #e74c3c;
+            --secondary-color: #9b59b6;
+            --danger-color: #8e44ad;
+            --dark-bg: #2c3e50;
+            --sidebar-bg: #1a252f;
+            --light-bg: #ecf0f1;
+            --text-color: #333;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: var(--text-color);
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        /* ===== ШАПКА ===== */
+        header {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a252f 100%);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 30px;
+            background: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .back-btn:hover {
+            background: #c0392b;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.6);
+        }
+
+        /* ===== КОНТЕНТ ===== */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            border-left: 6px solid var(--primary-color);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .section.what { border-left-color: var(--success-color); }
+        .section.why { border-left-color: var(--secondary-color); }
+        .section.how { border-left-color: var(--danger-color); }
+        .section.challenges { border-left-color: var(--warning-color); }
+
+        .section h2 {
+            font-size: 2rem;
+            color: var(--dark-bg);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section h3 {
+            color: var(--primary-color);
+            margin: 20px 0 12px;
+            font-size: 1.3rem;
+        }
+
+        .section.what h3 { color: var(--success-color); }
+        .section.why h3 { color: var(--secondary-color); }
+        .section.how h3 { color: var(--danger-color); }
+        .section.challenges h3 { color: var(--warning-color); }
+
+        .section p {
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .section ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        .section li {
+            margin: 10px 0;
+            color: #555;
+        }
+
+        /* ===== ТЕГИ ТЕХНОЛОГИЙ ===== */
+        .tech-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .tech-tag {
+            background: linear-gradient(135deg, var(--light-bg), #fff);
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border: 2px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .tech-tag:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* ===== КОД БЛОКИ ===== */
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .code-block .comment { color: #6a9955; }
+        .code-block .tag { color: #569cd6; }
+        .code-block .attr { color: #9cdcfe; }
+        .code-block .value { color: #ce9178; }
+
+        /* ===== СТАТИСТИКА ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--dark-bg), #34495e);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-card .label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        /* ===== ХРОНОЛОГИЯ ===== */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+            margin: 25px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--primary-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin: 20px 0;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 20px;
+            width: 15px;
+            height: 15px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            border: 3px solid white;
+        }
+
+        .timeline-item strong {
+            color: var(--dark-bg);
+        }
+
+        /* ===== ГАЛЕРЕЯ СКРИНШОТОВ (заглушка) ===== */
+        .screenshot-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .screenshot {
+            background: #ddd;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            color: #777;
+            border: 2px dashed #aaa;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: var(--dark-bg);
+            color: #bdc3c7;
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 50px;
+        }
+
+        footer p {
+            margin: 10px 0;
+        }
+
+        footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== АНИМАЦИИ ===== */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2rem; }
+            header p { font-size: 1rem; }
+            .section { padding: 25px 20px; }
+            .section h2 { font-size: 1.5rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ШАПКА ===== -->
+    <header>
+        <h1>🌿 О проекте «Здоровый выбор»</h1>
+        <p>История создания, цели и технические решения образовательного сайта о жизни без зависимостей</p>
+        <a href="index.html" class="back-btn">← Вернуться на главный сайт</a>
+    </header>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <div class="container">
+
+        <!-- ===== ЧТО ЭТО ЗА САЙТ ===== -->
+        <section class="section what">
+            <h2>📌 Что это за сайт?</h2>
+            <p><strong>«Здоровый выбор»</strong> — это образовательный веб-проект, созданный для информирования людей о вреде зависимостей и мотивации к здоровому образу жизни.</p>
+            
+            <h3>🎯 Основные функции:</h3>
+            <ul>
+                <li><strong>Информационные разделы</strong> — подробные карточки о вреде курения, алкоголя и наркотиков</li>
+                <li><strong>Калькулятор потерь</strong> — интерактивный расчёт финансовых затрат на вредные привычки</li>
+                <li><strong>Раздел помощи</strong> — контакты горячих линий, медицинских учреждений и групп поддержки</li>
+                <li><strong>Адаптивный дизайн</strong> — сайт корректно отображается на компьютерах, планшетах и смартфонах</li>
+                <li><strong>Боковая навигация</strong> — удобное меню с плавной прокруткой к разделам</li>
+            </ul>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="number">3</div>
+                    <div class="label">Основные раздела о зависимостях</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">6</div>
+                    <div class="label">Навигационных пунктов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">100%</div>
+                    <div class="label">Адаптивность под мобильные</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">0</div>
+                    <div class="label">Сторонних библиотек</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== ЗАЧЕМ Я ЕГО СОЗДАЛ ===== -->
+        <section class="section why">
+            <h2>💡 Зачем я его создал?</h2>
+            <p>У этого проекта было несколько важных целей:</p>
+
+            <h3>🎓 1. Образовательная цель</h3>
+            <p>Я хотел создать ресурс, который предоставляет достоверную информацию о вреде зависимостей в доступной форме. Многие люди не осознают реальных последствий своих привычек — этот сайт призван изменить это.</p>
+
+            <h3>❤️ 2. Социальная значимость</h3>
+            <p>Проблема зависимостей касается миллионов людей. Я надеюсь, что этот сайт поможет кому-то задуматься о своём здоровье или найти контакты для получения помощи.</p>
+
+            <h3>💻 3. Профессиональное развитие</h3>
+            <p>Этот проект стал возможностью применить и улучшить мои навыки веб-разработки:</p>
+            <ul>
+                <li>Работа с семантической HTML-разметкой</li>
+                <li>Создание адаптивного CSS-дизайна</li>
+                <li>Написание интерактивного JavaScript-функционала</li>
+                <li>Проектирование пользовательского опыта (UX)</li>
+            </ul>
+
+            <h3>🌍 4. Личная мотивация</h3>
+            <p>Я верю, что здоровый образ жизни — это основа счастливого и продуктивного существования. Этот проект — мой вклад в продвижение этой идеи.</p>
+        </section>
+
+        <!-- ===== КАК Я ЕГО ДЕЛАЛ ===== -->
+        <section class="section how">
+            <h2>⚙️ Как я его делал?</h2>
+            <p>Разработка сайта прошла в несколько этапов:</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>Этап 1: Планирование</strong>
+                    <p>Определил структуру сайта, основные разделы и функциональные требования. Составил список необходимых элементов.</p>
+                </div>
+                <div class="timeline-item">
+                    <strong>Этап 2: HTML-разметка</strong>
+                    <p>Создал семантическую структуру документа с использованием правильных тегов (header, section, nav, footer).</p>
+                </div>
+                <div class="timeline-item">
+                    <strong>Этап 3: CSS-стилизация</strong>
+                    <p>Разработал дизайн с использованием CSS-переменных, Flexbox и Grid для адаптивной вёрстки.</p>
+                </div>
+                <div class="timeline-item">
+                    <strong>Этап 4: JavaScript-функционал</strong>
+                    <p>Добавил интерактивность: боковое меню, калькулятор, плавную прокрутку, подсветку активных разделов.</p>
+                </div>
+                <div class="timeline-item">
+                    <strong>Этап 5: Тестирование</strong>
+                    <p>Проверил работу сайта на разных устройствах и в различных браузерах, исправил найденные ошибки.</p>
+                </div>
+            </div>
+
+            <h3>🛠️ Использованные технологии:</h3>
+            <div class="tech-tags">
+                <span class="tech-tag">HTML5</span>
+                <span class="tech-tag">CSS3</span>
+                <span class="tech-tag">JavaScript (ES6+)</span>
+                <span class="tech-tag">Flexbox</span>
+                <span class="tech-tag">CSS Grid</span>
+                <span class="tech-tag">CSS Variables</span>
+                <span class="tech-tag">Media Queries</span>
+                <span class="tech-tag">Mobile First</span>
+            </div>
+
+            <h3>📁 Структура проекта:</h3>
+            <div class="code-block">
+<span class="comment">📁 проект/</span>
+├── <span class="tag">index.html</span>      <span class="comment">← Главная страница</span>
+├── <span class="tag">about.html</span>      <span class="comment">← Эта страница (о проекте)</span>
+├── <span class="tag">css/</span>            <span class="comment">← (опционально) стили</span>
+├── <span class="tag">js/</span>             <span class="comment">← (опционально) скрипты</span>
+└── <span class="tag">images/</span>         <span class="comment">← (опционально) изображения</span>
+            </div>
+
+            <h3>💡 Ключевые технические решения:</h3>
+            <ul>
+                <li><strong>CSS-переменные (:root)</strong> — позволяют легко менять цветовую схему всего сайта в одном месте</li>
+                <li><strong>Адаптивное меню</strong> — на ПК сайдбар всегда виден, на мобильных скрывается и открывается кнопкой</li>
+                <li><strong>Плавная прокрутка</strong> — реализована через scrollIntoView с behavior: 'smooth'</li>
+                <li><strong>Калькулятор</strong> — чистый JavaScript без библиотек, с форматированием чисел через Intl.NumberFormat</li>
+                <li><strong>Анимации</strong> — CSS @keyframes для плавного появления элементов</li>
+            </ul>
+        </section>
+
+        <!-- ===== ТРУДНОСТИ И РЕШЕНИЯ ===== -->
+        <section class="section challenges">
+            <h2>🚧 Трудности и как я их преодолел</h2>
+            
+            <h3>Проблема 1: Адаптивность меню</h3>
+            <p><strong>Задача:</strong> Сделать меню удобным и на ПК, и на смартфонах.</p>
+            <p><strong>Решение:</strong> Использовал @media запросы. На экранах шире 1024px сайдбар фиксирован, на меньших — скрывается и открывается кнопкой-гамбургером.</p>
+
+            <h3>Проблема 2: Подсветка активного раздела</h3>
+            <p><strong>Задача:</strong> Показывать, какой раздел сейчас виден на экране.</p>
+            <p><strong>Решение:</strong> Написал функцию на JavaScript, которая отслеживает скролл и сравнивает позицию секций с текущей прокруткой.</p>
+
+            <h3>Проблема 3: Калькулятор с разными единицами</h3>
+            <p><strong>Задача:</strong> Учесть разные привычки (сигареты, алкоголь, наркотики).</p>
+            <p><strong>Решение:</strong> Использовал switch-case для разных расчётов и добавил пояснения для каждого типа привычки.</p>
+        </section>
+
+        <!-- ===== ЧТО МОЖНО УЛУЧШИТЬ ===== -->
+        <section class="section">
+            <h2>🚀 Планы на будущее</h2>
+            <p>Проект можно развивать дальше:</p>
+            <ul>
+                <li>📝 Добавить форму обратной связи для посетителей</li>
+                <li>📊 Внедрить статистику посещений (Google Analytics)</li>
+                <li>🌐 Сделать мультиязычную версию (EN, ES, DE)</li>
+                <li>🧪 Добавить тесты на определение стадии зависимости</li>
+                <li>📱 Создать PWA-версию для установки на телефон</li>
+                <li>🎨 Добавить больше анимаций и интерактивных элементов</li>
+                <li>📧 Реализовать подписку на новости проекта</li>
+            </ul>
+        </section>
+
+        <!-- ===== ЗАКЛЮЧЕНИЕ ===== -->
+        <section class="section what">
+            <h2>📝 Заключение</h2>
+            <p>Этот проект стал для меня ценным опытом. Я научился:</p>
+            <ul>
+                <li>Планировать и структурировать веб-проект</li>
+                <li>Писать чистый и поддерживаемый код</li>
+                <li>Создавать адаптивный дизайн</li>
+                <li>Работать с JavaScript для интерактивности</li>
+                <li>Тестировать и отлаживать код</li>
+            </ul>
+            <p style="margin-top: 20px; font-style: italic; color: var(--primary-color);">
+                «Здоровый выбор» — это не просто сайт, это проект с социальной миссией. 
+                Я горжусь тем, что смог создать что-то полезное для людей.
+            </p>
+        </section>
+
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <p>© 2026 Проект «Здоровый выбор»</p>
+        <p>Создано с заботой о вашем здоровье ❤️</p>
+        <p><a href="index.html">Вернуться на главный сайт</a></p>
+    </footer>
+
+</body>
+</html>

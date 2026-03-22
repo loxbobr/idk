@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Здоровый выбор - Жизнь без зависимостей</title>
+    <style>
+        /* --- CSS Стили --- */
+        :root {
+            --primary-color: #e74c3c;
+            --secondary-color: #9b59b6;
+            --danger-color: #8e44ad;
+            --dark-bg: #2c3e50;
+            --sidebar-bg: #1a252f;
+            --sidebar-hover: #34495e;
+            --light-bg: #ecf0f1;
+            --text-color: #333;
+            --success-color: #27ae60;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== БОКОВОЕ МЕНЮ (SIDEBAR) ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 20px 0;
+            z-index: 2000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-header h3 span {
+            font-size: 1.8rem;
+        }
+
+        .sidebar-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .sidebar-close:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 10px;
+            margin: 0;
+            flex: 1;
+        }
+
+        .sidebar-nav li {
+            margin: 5px 0;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 20px;
+            color: rgba(255,255,255,0.85);
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.25s;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: var(--sidebar-hover);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .sidebar-nav a.active {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 16px;
+        }
+
+        .sidebar-nav a[data-section="alcohol"]:hover,
+        .sidebar-nav a[data-section="alcohol"].active {
+            border-left-color: var(--secondary-color);
+        }
+
+        .sidebar-nav a[data-section="drugs"]:hover,
+        .sidebar-nav a[data-section="drugs"].active {
+            border-left-color: var(--danger-color);
+        }
+
+        .sidebar-nav .icon {
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+        }
+
+        /* ===== КНОПКА ОТКРЫТИЯ МЕНЮ ===== */
+        .menu-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 1999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+            transition: all 0.3s;
+        }
+
+        .menu-toggle:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: white;
+            position: relative;
+        }
+
+        .menu-toggle span::before,
+        .menu-toggle span::after {
+            content: '';
+            position: absolute;
+            width: 24px;
+            height: 2px;
+            background: white;
+            left: 0;
+            transition: 0.3s;
+        }
+
+        .menu-toggle span::before { top: -7px; }
+        .menu-toggle span::after { top: 7px; }
+
+        .menu-toggle.active span { background: transparent; }
+        .menu-toggle.active span::before { transform: rotate(45deg); top: 0; }
+        .menu-toggle.active span::after { transform: rotate(-45deg); top: 0; }
+
+        /* ===== ЗАТЕМНЕНИЕ ФОНА ПРИ ОТКРЫТОМ МЕНЮ ===== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1998;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+        .main-content {
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+        }
+
+        @media (min-width: 1024px) {
+            .sidebar {
+                transform: translateX(0);
+            }
+            .menu-toggle {
+                display: none;
+            }
+            .sidebar-close {
+                display: none;
+            }
+            .main-content {
+                margin-left: var(--sidebar-width);
+            }
+            .overlay {
+                display: none !important;
+            }
+        }
+
+        /* ===== СТИЛИ СТРАНИЦЫ ===== */
+        header {
+            background: rgba(44, 62, 80, 0.95);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        nav {
+            display: none; /* Скрываем старое меню, используем сайдбар */
+        }
+
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding-top: 80px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 10px 5px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.6);
+        }
+
+        .btn-alcohol {
+            background: var(--secondary-color);
+            box-shadow: 0 4px 15px rgba(155, 89, 182, 0.4);
+        }
+        .btn-alcohol:hover {
+            background: #7d4496;
+            box-shadow: 0 6px 20px rgba(155, 89, 182, 0.6);
+        }
+
+        .btn-drugs {
+            background: var(--danger-color);
+            box-shadow: 0 4px 15px rgba(142, 68, 173, 0.4);
+        }
+        .btn-drugs:hover {
+            background: #6c3483;
+            box-shadow: 0 6px 20px rgba(142, 68, 173, 0.6);
+        }
+
+        section {
+            padding: 80px 0;
+            scroll-margin-top: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--dark-bg);
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--primary-color);
+            margin: 15px auto 0;
+            border-radius: 2px;
+        }
+
+        .section-alcohol h2::after { background: var(--secondary-color); }
+        .section-drugs h2::after { background: var(--danger-color); }
+
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            border-bottom: 5px solid var(--primary-color);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .card.alcohol { border-bottom-color: var(--secondary-color); }
+        .card.drugs { border-bottom-color: var(--danger-color); }
+
+        .card h3 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .card.alcohol h3 { color: var(--secondary-color); }
+        .card.drugs h3 { color: var(--danger-color); }
+
+        .card .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff5f5, #ffeaea);
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .alcohol .warning-box {
+            background: linear-gradient(135deg, #f8f4ff, #f0e6ff);
+            border-left-color: var(--secondary-color);
+        }
+
+        .drugs .warning-box {
+            background: linear-gradient(135deg, #f9f4ff, #f3eaff);
+            border-left-color: var(--danger-color);
+        }
+
+        .stages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stage-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--secondary-color);
+        }
+
+        .stage-card.drugs { border-top-color: var(--danger-color); }
+        .stage-card h4 { margin: 0 0 10px 0; color: var(--dark-bg); }
+
+        .calculator-section { background: var(--light-bg); }
+
+        .calc-box {
+            background: white;
+            padding: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .form-group { margin-bottom: 25px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--dark-bg);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        #result {
+            margin-top: 25px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            padding: 20px;
+            background: #fff0f0;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        footer {
+            background: var(--dark-bg);
+            color: #bdc3c7;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .help-links {
+            margin-top: 20px;
+        }
+
+        .help-links a {
+            color: var(--primary-color);
+            margin: 0 10px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .help-links a:hover { text-decoration: underline; }
+
+        /* Анимации */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1.1rem; }
+            .btn { display: block; width: 90%; margin: 8px auto; }
+            h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== БОКОВОЕ МЕНЮ (SIDEBAR) ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><span>🌿</span> Здоровый Выбор</h3>
+            <button class="sidebar-close" id="sidebarClose" aria-label="Закрыть меню">&times;</button>
+        </div>
+        
+        <ul class="sidebar-nav">
+            <li><a href="#home" class="active" data-section="home"><span class="icon">🏠</span> Главная</a></li>
+            <li><a href="#smoking" data-section="smoking"><span class="icon">🚬</span> Курение</a></li>
+            <li><a href="#alcohol" data-section="alcohol"><span class="icon">🍷</span> Алкоголь</a></li>
+            <li><a href="#drugs" data-section="drugs"><span class="icon">💊</span> Наркотики</a></li>
+            <li><a href="#calc" data-section="calc"><span class="icon">💰</span> Калькулятор</a></li>
+            <li><a href="#help" data-section="help"><span class="icon">🆘</span> Помощь</a></li>
+        </ul>
+        
+        <div class="sidebar-footer">
+            <p>© 2026<br>Береги здоровье</p>
+        </div>
+    </aside>
+
+    <!-- ===== КНОПКА ОТКРЫТИЯ МЕНЮ ===== -->
+    <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню">
+        <span></span>
+    </button>
+
+    <!-- ===== ЗАТЕМНЕНИЕ ===== -->
+    <div class="overlay" id="overlay"></div>
+
+    <!-- ===== ОСНОВНОЙ КОНТЕНТ ===== -->
+    <div class="main-content">
+        
+        <!-- Главный экран (Кнопки убраны) -->
+        <section id="home" class="hero">
+            <div class="container">
+                <h1>Свобода от зависимостей</h1>
+                <p>Твое тело — твой дом. Не позволяй ядам разрушать его.</p>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 1: ВРЕД КУРЕНИЯ -->
+        <section id="smoking">
+            <div class="container">
+                <h2>🚬 Вред курения</h2>
+                <div class="impact-grid">
+                    <div class="card">
+                        <span class="icon">🫁</span>
+                        <h3>Легкие</h3>
+                        <p>Хронический бронхит, эмфизема, рак легких. Смолы оседают в альвеолах, снижая способность легких к самоочищению на 30-40%.</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">❤️</span>
+                        <h3>Сердце и сосуды</h3>
+                        <p>Никотин вызывает спазм сосудов, повышает давление и учащает пульс. Риск инфаркта у курильщиков в 2-4 раза выше.</p>
+                    </div>
+                    <div class="card">
+                        <span class="icon">🧬</span>
+                        <h3>ДНК и клетки</h3>
+                        <p>Канцерогены табачного дыма повреждают ДНК, что может привести к мутациям и развитию онкологических заболеваний.</p>
+                    </div>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>📊 Факт:</strong> По данным ВОЗ, курение является причиной смерти каждого 10-го взрослого человека в мире. 
+                    Ежегодно от табака умирает более 8 миллионов человек.
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 2: ВРЕД АЛКОГОЛЯ -->
+        <section id="alcohol" class="section-alcohol" style="background: #fafafa;">
+            <div class="container">
+                <h2>🍷 Вред алкоголя</h2>
+                
+                <div class="impact-grid">
+                    <div class="card alcohol">
+                        <span class="icon">🧠</span>
+                        <h3>Мозг и психика</h3>
+                        <p>Алкоголь разрушает нейроны, ухудшает память, концентрацию и координацию. Длительное употребление ведет к депрессии, тревожности и алкогольной деменции.</p>
+                    </div>
+                    <div class="card alcohol">
+                        <span class="icon">🫀</span>
+                        <h3>Печень и ЖКТ</h3>
+                        <p>Цирроз печени, панкреатит, гастрит. Печень перерабатывает 90% алкоголя, и при регулярной нагрузке ее клетки замещаются рубцовой тканью.</p>
+                    </div>
+                    <div class="card alcohol">
+                        <span class="icon">👨‍👩‍👧‍👦</span>
+                        <h3>Социальные последствия</h3>
+                        <p>Конфликты в семье, потеря работы, финансовые проблемы, ДТП. Алкоголь снижает самоконтроль и повышает риск агрессивного поведения.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box alcohol">
+                    <strong>⚠️ Важно:</strong> Безопасной дозы алкоголя не существует. Даже умеренное потребление увеличивает риск развития 7 видов рака, включая рак молочной железы и кишечника.
+                </div>
+
+                <h3 style="text-align: center; margin: 40px 0 20px;">Стадии алкогольной зависимости</h3>
+                <div class="stages-grid">
+                    <div class="stage-card">
+                        <h4>1️⃣ Начальная</h4>
+                        <p>Потеря контроля над дозой, поиск повода выпить, рост толерантности.</p>
+                    </div>
+                    <div class="stage-card">
+                        <h4>2️⃣ Средняя</h4>
+                        <p>Похмельный синдром, провалы в памяти, изменение личности, проблемы на работе.</p>
+                    </div>
+                    <div class="stage-card">
+                        <h4>3️⃣ Тяжелая</h4>
+                        <p>Физическая зависимость, абстиненция, деградация личности, поражение органов.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- РАЗДЕЛ 3: ВРЕД НАРКОТИКОВ -->
+        <section id="drugs" class="section-drugs">
+            <div class="container">
+                <h2>💊 Вред наркотиков</h2>
+                
+                <div class="impact-grid">
+                    <div class="card drugs">
+                        <span class="icon">⚡</span>
+                        <h3>Мгновенные риски</h3>
+                        <p>Передозировка, остановка сердца, кома, смерть. Даже первый прием может стать последним из-за непредсказуемой реакции организма.</p>
+                    </div>
+                    <div class="card drugs">
+                        <span class="icon">🧠</span>
+                        <h3>Разрушение личности</h3>
+                        <p>Наркотики меняют химию мозга, подавляя волю, моральные ценности и критическое мышление. Человек теряет себя.</p>
+                    </div>
+                    <div class="card drugs">
+                        <span class="icon">🦠</span>
+                        <h3>Инфекции и ВИЧ</h3>
+                        <p>При инъекционном употреблении — высокий риск заражения ВИЧ, гепатитами B и C, сепсисом, гангреной.</p>
+                    </div>
+                </div>
+
+                <div class="warning-box drugs">
+                    <strong>❗ Жесткая правда:</strong> 
+                    Зависимость от некоторых наркотиков (героин, метамфетамин, «спайсы») формируется после 1-3 употреблений. 
+                    «Попробовать один раз» — это часто путь к точке невозврата.
+                </div>
+
+                <h3 style="text-align: center; margin: 40px 0 20px;">Типы наркотиков и их действие</h3>
+                <div class="stages-grid">
+                    <div class="stage-card drugs">
+                        <h4>🔴 Опиоиды</h4>
+                        <p>(героин, морфин): Эйфория → апатия → зависимость → передозировка. Смертность крайне высока.</p>
+                    </div>
+                    <div class="stage-card drugs">
+                        <h4>🟡 Стимуляторы</h4>
+                        <p>(кокаин, амфетамины): Всплеск энергии → истощение → паранойя → психоз. Разрушение сердца и мозга.</p>
+                    </div>
+                    <div class="stage-card drugs">
+                        <h4>🟣 Синтетика</h4>
+                        <p>(«спайсы», «соли»): Непредсказуемый эффект, тяжелые психозы, суицидальные мысли. Часто — летальный исход.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Калькулятор -->
+        <section id="calc" class="calculator-section">
+            <div class="container">
+                <h2>💰 Калькулятор потерь</h2>
+                <div class="calc-box">
+                    <p style="text-align: center; margin-bottom: 20px; color: #666;">
+                        Узнайте, сколько денег уходит на вредные привычки в год.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label for="habitType">Выберите привычку:</label>
+                        <select id="habitType">
+                            <option value="smoking">🚬 Курение</option>
+                            <option value="alcohol">🍷 Алкоголь</option>
+                            <option value="drugs">💊 Наркотики (оценочно)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="amount">Количество в день / неделю:</label>
+                        <input type="number" id="amount" placeholder="Например: 10 сигарет или 2 бутылки" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Цена за единицу (руб):</label>
+                        <input type="number" id="price" placeholder="Например: 220 за пачку" min="0">
+                    </div>
+
+                    <button class="btn" onclick="calculateLosses()" style="width: 100%;">Рассчитать</button>
+                    <div id="result"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Раздел помощи -->
+        <section id="help" style="background: #fff;">
+            <div class="container">
+                <h2>🆘 Где получить помощь?</h2>
+                <div style="max-width: 800px; margin: 0 auto; text-align: center;">
+                    <p style="font-size: 1.2rem; margin-bottom: 30px;">
+                        Вы не одни. Обратиться за помощью — это признак силы, а не слабости.
+                    </p>
+                    
+                    <div class="impact-grid">
+                        <div class="card">
+                            <h3>📞 Горячие линии</h3>
+                            <p><strong>Телефон доверия:</strong> 8-800-200-0-200 (бесплатно по РФ)<br>
+                            <strong>Наркологическая помощь:</strong> 8-800-700-50-50</p>
+                        </div>
+                        <div class="card">
+                            <h3>🏥 Медицинская помощь</h3>
+                            <p>Обратитесь в ближайший наркологический диспансер или к терапевту. 
+                            Конфиденциально и бесплатно по полису ОМС.</p>
+                        </div>
+                        <div class="card">
+                            <h3>🤝 Группы поддержки</h3>
+                            <p>Анонимные Наркоманы (NA), Анонимные Алкоголики (AA). 
+                            Найдите группу в вашем городе на официальных сайтах.</p>
+                        </div>
+                    </div>
+
+                    <div class="help-links">
+                        <a href="https://www.who.int/ru" target="_blank">ВОЗ</a> |
+                        <a href="https://minzdrav.gov.ru" target="_blank">Минздрав РФ</a> |
+                        <a href="https://23.mchs.gov.ru" target="_blank">МЧС</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2026 Проект «Здоровый Выбор». Жизнь прекрасна без зависимостей.</p>
+                <p style="font-size: 0.8rem; margin-top: 10px; opacity: 0.7;">
+                    Информация носит ознакомительный характер. При наличии проблем со здоровьем обратитесь к специалисту.
+                </p>
+            </div>
+        </footer>
+
+    </div> <!-- /.main-content -->
+
+    <script>
+        // ===== УПРАВЛЕНИЕ БОКОВЫМ МЕНЮ =====
+        const sidebar = document.getElementById('sidebar');
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebarClose = document.getElementById('sidebarClose');
+        const overlay = document.getElementById('overlay');
+        const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+
+        // Открыть меню
+        function openSidebar() {
+            sidebar.classList.add('active');
+            menuToggle.classList.add('active');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Блокируем прокрутку фона
+        }
+
+        // Закрыть меню
+        function closeSidebar() {
+            sidebar.classList.remove('active');
+            menuToggle.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Обработчики событий
+        menuToggle.addEventListener('click', openSidebar);
+        sidebarClose.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+
+        // Закрытие по клавише Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+                closeSidebar();
+            }
+        });
+
+        // ===== ПЛАВНАЯ ПРОКРУТКА И ПОДСВЕТКА АКТИВНОГО РАЗДЕЛА =====
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                
+                if (targetSection) {
+                    // Плавная прокрутка
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    
+                    // Обновляем активный пункт меню
+                    sidebarLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Закрываем меню на мобильных
+                    if (window.innerWidth < 1024) {
+                        closeSidebar();
+                    }
+                }
+            });
+        });
+
+        // Подсветка активного раздела при прокрутке
+        const sections = document.querySelectorAll('section[id]');
+        
+        function highlightNavigation() {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 100;
+                const sectionHeight = section.clientHeight;
+                
+                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            sidebarLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', highlightNavigation);
+        window.addEventListener('load', highlightNavigation);
+
+        // ===== КАЛЬКУЛЯТОР =====
+        function calculateLosses() {
+            const habitType = document.getElementById('habitType').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const price = parseFloat(document.getElementById('price').value);
+            const resultDiv = document.getElementById('result');
+
+            if (!amount || !price || amount <= 0 || price <= 0) {
+                resultDiv.style.display = 'block';
+                resultDiv.innerHTML = "⚠️ Пожалуйста, введите корректные числа больше нуля.";
+                resultDiv.style.color = "#e74c3c";
+                resultDiv.style.background = "#fff0f0";
+                return;
+            }
+
+            let costPerDay, habitName, unitName;
+            
+            switch(habitType) {
+                case 'smoking':
+                    costPerDay = (amount / 20) * price;
+                    habitName = "курение";
+                    unitName = "сигарет";
+                    break;
+                case 'alcohol':
+                    costPerDay = amount * price;
+                    habitName = "употребление алкоголя";
+                    unitName = "порций";
+                    break;
+                case 'drugs':
+                    costPerDay = amount * price * 7;
+                    habitName = "употребление наркотиков";
+                    unitName = "доз";
+                    break;
+            }
+
+            const costPerMonth = costPerDay * 30;
+            const costPerYear = costPerMonth * 12;
+            const costPer5Years = costPerYear * 5;
+
+            const fmt = (num) => new Intl.NumberFormat('ru-RU').format(Math.round(num));
+
+            resultDiv.style.display = 'block';
+            resultDiv.style.color = "#27ae60";
+            resultDiv.style.background = "#eafaf1";
+            resultDiv.innerHTML = `
+                💸 <strong>Расходы на ${habitName}:</strong><br><br>
+                📅 В месяц: <strong>${fmt(costPerMonth)} руб.</strong><br>
+                🗓️ В год: <strong>${fmt(costPerYear)} руб.</strong><br>
+                🎯 За 5 лет: <strong>${fmt(costPer5Years)} руб.</strong><br><br>
+                <span style="font-size: 0.9rem; display:block; color:#555;">
+                    💡 На эти деньги можно: <br>
+                    • Купить автомобиль (${fmt(costPer5Years)} руб.)<br>
+                    • Съездить в кругосветное путешествие<br>
+                    • Открыть бизнес или накопить на жильё
+                </span>
+            `;
+        }
+
+        // ===== АДАПТИВ: закрытие меню при изменении размера окна =====
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024) {
+                closeSidebar();
+            }
+        });
+    </script>
+    <!-- Кнопка в подвале -->
+<div style="text-align: center; padding: 20px; background: #ecf0f1;">
+    <a href="about.html" style="color: var(--primary-color); font-weight: bold; text-decoration: none; font-size: 1.1rem;">
+        ℹ️ Узнать подробнее о создании этого сайта
+    </a>
+</div>
+</body>
+</html>
